@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="app-version" content="24">
+<meta name="app-version" content="25">
 <title>아침 브리핑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -305,7 +305,7 @@
     <i style="--h:22;--d:.1"></i><i style="--h:40;--d:.5"></i><i style="--h:58;--d:.2"></i><i style="--h:74;--d:.7"></i><i style="--h:88;--d:.3"></i><i style="--h:100;--d:.9"></i><i style="--h:84;--d:.4"></i><i style="--h:96;--d:.15"></i><i style="--h:70;--d:.6"></i><i style="--h:52;--d:.35"></i><i style="--h:36;--d:.8"></i><i style="--h:22;--d:.25"></i>
   </span></div>
   <h2>아침 브리핑</h2>
-  <p>3시간마다 새로 읽어 주는 뉴스</p>
+  <p>6시간마다 새로 읽어 주는 뉴스</p>
 </div>
 <script>
   setTimeout(function(){ var e = document.getElementById("intro"); if (e) e.classList.add("hide"); }, 3000);
@@ -366,7 +366,7 @@
   <details class="help">
     <summary>말로 할 수 있는 것</summary>
     <dl class="cmds">
-      <dt>뉴스 알려줘</dt><dd>3시간마다 새로 나오는 최신 브리핑을 받아서 처음부터 읽어요</dd>
+      <dt>뉴스 알려줘</dt><dd>6시간마다 새로 나오는 최신 브리핑을 받아서 처음부터 읽어요</dd>
       <dt>다음 · 이전 · 다시</dt><dd>소식을 넘기거나 다시 들어요</dd>
       <dt>멈춰 · 계속</dt><dd>잠깐 멈추고 이어서 들어요</dd>
       <dt>MBC 뉴스</dt><dd>그 언론사 소식만 읽어요</dd>
@@ -1351,7 +1351,7 @@ var capacitorExports=function(e){"use strict";var t;e.ExceptionCode=void 0,(t=e.
     if (!ok) return;
     setStatus(newest && keyOf(newest) !== before
       ? `<b>${esc(editionName(newest))}</b> 브리핑을 새로 받았어요`
-      : `지금 받은 게 최신이에요 (<b>${esc(newest ? editionName(newest) : "")}</b> 판). 다음 판은 3시간마다 나와요.`);
+      : `지금 받은 게 최신이에요 (<b>${esc(newest ? editionName(newest) : "")}</b> 판). 다음 판은 6시간마다 나와요.`);
   };
   $("speedBtn").onclick = () => { state.rate = RATES[(RATES.indexOf(state.rate) + 1) % RATES.length]; store.set("brief.rate", String(state.rate)); paint(); };
   $("askForm").onsubmit = (e) => { e.preventDefault(); const v = $("askInput").value; $("askInput").value = ""; $("askInput").blur(); handle(v); };
