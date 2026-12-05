@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="app-version" content="25">
+<meta name="app-version" content="26">
 <title>아침 브리핑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -372,6 +372,7 @@
       <dt>MBC 뉴스</dt><dd>그 언론사 소식만 읽어요</dd>
       <dt>주식 알려줘</dt><dd>코스피·코스닥·환율·미국 증시와 크게 움직인 종목을 읽어요 (“코스피 어때?”, “환율 알려줘”도 돼요)</dd>
       <dt>스포츠 알려줘</dt><dd>스포츠 소식만 읽어요 (“야구 소식”, “축구 뉴스”도 돼요)</dd>
+      <dt>두산 소식 · 삼성 야구</dt><dd>두산 베어스, 삼성 라이온즈 소식만 따로 읽어요</dd>
       <dt>기사 모음</dt><dd>지금까지 나온 기사를 모두 모아 둬요. 맨 끝 ‘지난 기사’ 탭에서 검색하고 골라 들을 수 있어요</dd>
       <dt>삼성전자 얼마야?</dt><dd>종목 현재가를 알려 줘요. “내 종목 알려줘”는 관심 종목을 읽어요</dd>
       <dt>환율 알려줘</dt><dd>지금 달러·엔화·뉴질랜드 달러 환율을 읽어요</dd>
@@ -413,7 +414,7 @@
       <label class="srow" for="autoplay"><span class="k">앱을 열면 바로 브리핑 시작</span><input type="checkbox" id="autoplay"></label>
       <label class="srow" for="sportsOpt"><span class="k">전체 브리핑에 스포츠 포함</span><input type="checkbox" id="sportsOpt"></label>
     </div>
-    <p class="set-note">뉴스는 0·3·6·9·12·15·18·21시에 새 판이 나와요. 스포츠를 빼도 ‘스포츠’ 탭이나 “스포츠 알려줘”로 따로 들을 수 있어요.</p>
+    <p class="set-note">뉴스는 0·6·12·18시에 새 판이 나와요. 스포츠(두산·삼성 포함)를 빼도 각 탭이나 “스포츠 알려줘”로 따로 들을 수 있어요.</p>
   </div>
 </div>
 
@@ -493,11 +494,12 @@ var capacitorExports=function(e){"use strict";var t;e.ExceptionCode=void 0,(t=e.
     (d.sections || []).forEach(s => (s.items || []).forEach(it => out.push({...it, category: s.category})));
     return out.map((x, idx) => ({...x, idx}));
   }
-  const OUTLETS = ["MBC","SBS","KBS","JTBC","YTN","MBN","연합뉴스","포털 많이 본 뉴스","외신","스포츠"];
+  const OUTLETS = ["MBC","SBS","KBS","JTBC","YTN","MBN","연합뉴스","포털 많이 본 뉴스","외신","스포츠","두산 베어스","삼성 라이온즈"];
   const akey = (it) => { const u = (it.url || "").trim(); return (!u || /etoland\.co\.kr|\/rank\//.test(u)) ? "t:" + (it.title || "").replace(/\s+/g, "") : "u:" + u; };
   // outlets in this edition, plus any outlet that has older articles — in the usual order
   function outletList(d){
     const have = new Set((d.sections || []).map(s => s.category));
+    have.add("두산 베어스"); have.add("삼성 라이온즈");   // the user's two KBO teams always get a tab
     ((arc && arc.articles) || []).forEach(a => { if (!a.market) have.add(a.category); });
     return [...OUTLETS.filter(c => have.has(c)), ...[...have].filter(c => !OUTLETS.includes(c))];
   }
@@ -810,7 +812,7 @@ var capacitorExports=function(e){"use strict";var t;e.ExceptionCode=void 0,(t=e.
   const mmss = (s) => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
   function markFor(name){
     const m = {MBC:"MBC",SBS:"SBS",KBS:"KBS",JTBC:"JT",YTN:"YTN",MBN:"MBN"}; for (const k in m) if (name.toUpperCase().includes(k)) return m[k];
-    if (name.includes("연합")) return "연합"; if (name.includes("포털")) return "포털"; if (name.includes("외신")) return "외신";
+    if (name.includes("연합")) return "연합"; if (name.includes("포털")) return "포털"; if (name.includes("외신")) return "외신"; if (name.includes("두산")) return "두산"; if (name.includes("라이온즈")) return "삼성";
     return name.slice(0, 2);
   }
   function greeting(){ const h = new Date().getHours(); return h < 5 ? "늦은 밤 브리핑" : h < 11 ? "좋은 아침이에요" : h < 17 ? "오늘의 브리핑" : "저녁 브리핑"; }
@@ -1117,7 +1119,7 @@ var capacitorExports=function(e){"use strict";var t;e.ExceptionCode=void 0,(t=e.
   /* ---------- playback ---------- */
   function buildQueue(mode, filter){
     const all = items(); let q = all;
-    if (!filter && store.get("brief.sports", "1") === "0") q = all.filter(x => x.category !== "스포츠");
+    if (!filter && store.get("brief.sports", "1") === "0") q = all.filter(x => !["스포츠","두산 베어스","삼성 라이온즈"].includes(x.category));
     if (typeof filter === "string") q = all.filter(x => x.category === filter);
     else if (filter && filter.type === "outlet") q = all.filter(x => x.category === filter.name);
     else if (filter && filter.type === "topic") q = all.filter(x => (x.topic || "").includes(filter.name));
@@ -1233,7 +1235,7 @@ var capacitorExports=function(e){"use strict";var t;e.ExceptionCode=void 0,(t=e.
   function matchCategory(t){
     const secs = (state.current?.sections || []).map(s => s.category);
     const outlets = [["KBS",/KBS|케이비에스/i],["MBC",/MBC|엠비씨/i],["SBS",/SBS|에스비에스/i],["JTBC",/JTBC|제이티비씨/i],
-      ["MBN",/MBN|엠비엔/i],["YTN",/YTN|와이티엔/i],["연합",/연합/],["포털",/네이버|포털|네이트|많이 ?본/],["외신",/외신|해외 ?언론/],["스포츠",/스포츠|운동 ?경기|야구|축구|농구|배구|골프|KBO|K리그|손흥민|이강인|김민재|황희찬/i]];
+      ["MBN",/MBN|엠비엔/i],["YTN",/YTN|와이티엔/i],["연합",/연합/],["포털",/네이버|포털|네이트|많이 ?본/],["외신",/외신|해외 ?언론/],["두산",/두산|베어스/],["라이온즈",/라이온즈|삼성 ?(야구|구단|선수)/],["스포츠",/스포츠|운동 ?경기|야구|축구|농구|배구|골프|KBO|K리그|손흥민|이강인|김민재|황희찬/i]];
     for (const [k, re] of outlets) if (re.test(t)) { const hit = secs.find(s => s.toUpperCase().includes(k)); if (hit) return {type:"outlet", name: hit}; }
     const hs = secs.find(s => t.includes(s)); if (hs) return {type:"outlet", name: hs};
     const topics = [["경제",/경제|증시|주식|코스피|환율|부동산|금융/],["국제",/국제|세계|해외/],["IT",/IT|아이티|테크|기술|과학|AI|인공지능/i],["정치",/정치|국회|대통령|탄핵/],["사회",/사회|사건|사고|교육|수능/]];
@@ -1268,6 +1270,13 @@ var capacitorExports=function(e){"use strict";var t;e.ExceptionCode=void 0,(t=e.
       if (!(state.current && state.current.markets)) return reply(t, "이번 브리핑에는 증시 정보가 아직 없어요. 다음 업데이트 때 들어가요.");
       state.filter = "증시"; render();
       return playFrom(-1, "all", {type: "market"});
+    }
+    const team = /두산|베어스/.test(t) ? "두산 베어스" : /라이온즈|삼성 ?(야구|구단|선수)/.test(t) ? "삼성 라이온즈" : "";
+    if (team && t.length <= 20 && !/(진짜|사실|맞아)/.test(t)) {
+      state.pickedOld = false; await ensureLatest();
+      state.filter = team; render();
+      if (!(state.current?.sections || []).some(s => s.category === team)) return reply(t, `이번 브리핑에는 ${team} 새 소식이 없어요. 소식이 나오면 다음 판에 들어가요.`);
+      return playFrom(-1, "all", {type: "outlet", name: team});
     }
     if (/(스포츠|야구|축구|농구|배구|골프|KBO|K리그)/i.test(t) && t.length <= 20 && !/(진짜|사실|맞아)/.test(t)) {
       state.pickedOld = false; await ensureLatest();
